@@ -5,6 +5,7 @@ import path from "node:path";
 import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { openDb } from "./db/index.js";
+import { createScanner } from "./library/watcher.js";
 
 const sample = path.resolve(import.meta.dirname, "../../music/04 - This Is War.mp3");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "fucaletras-"));
@@ -14,7 +15,7 @@ fs.copyFileSync(sample, path.join(musicDir, "sub", "war.mp3"));
 
 const config = loadConfig({ musicDir, dataDir: path.join(tmp, "data"), lyricsOnline: true, webDist: path.join(tmp, "nope") });
 const db = openDb(":memory:");
-const app = createApp({ db, config });
+const app = createApp({ db, config, scan: createScanner(db, musicDir, path.join(config.dataDir, "covers")) });
 const req = (url: string, init?: RequestInit) => app.request(url, init);
 const json = (body: unknown, method = "POST") => ({ method, body: JSON.stringify(body), headers: { "Content-Type": "application/json" } });
 

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router";
-import { House, Library, Plus, Search, Volume2 } from "lucide-react";
+import { FolderSync, House, Library, Plus, Search, Volume2 } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
 import { api } from "../lib/api";
 import { plural } from "../lib/format";
-import { queryClient, useAlbums, useArtists, useLiked, usePlaylists } from "../lib/queries";
+import { queryClient, refreshLibrary, useAlbums, useArtists, useLiked, usePlaylists } from "../lib/queries";
 import { usePlayer } from "../store/player";
 import { useUi } from "../store/ui";
 import { Cover, FavoritesCover, Mosaic } from "./Cover";
@@ -54,6 +55,15 @@ export function Sidebar() {
   const navigate = useNavigate();
   const toast = useUi((s) => s.toast);
 
+  const scan = useMutation({
+    mutationFn: api.scan,
+    onSuccess: (r) => {
+      refreshLibrary();
+      toast(r.errors.length ? `${r.total} músicas. ${r.errors.length} arquivo(s) não puderam ser lidos.` : `Biblioteca atualizada: ${r.total} músicas`);
+    },
+    onError: (e) => toast(`Não consegui atualizar: ${(e as Error).message}`),
+  });
+
   const createPlaylist = async () => {
     const p = await api.createPlaylist(`Minha playlist nº ${playlists.length + 1}`);
     await queryClient.invalidateQueries({ queryKey: ["playlists"] });
@@ -76,6 +86,17 @@ export function Sidebar() {
             <Library className="w-5 h-5" />
             Sua biblioteca
           </NavLink>
+          <div className="flex gap-1.5">
+          <button
+            type="button"
+            onClick={() => scan.mutate()}
+            disabled={scan.isPending}
+            aria-label="Atualizar biblioteca"
+            title="Procurar músicas novas na pasta"
+            className="w-8 h-8 rounded-[10px] flex items-center justify-center text-muted bg-elevated hover:text-paper hover:bg-highlight"
+          >
+            <FolderSync className={`w-4 h-4 ${scan.isPending ? "animate-spin" : ""}`} />
+          </button>
           <button
             type="button"
             onClick={createPlaylist}
@@ -85,6 +106,7 @@ export function Sidebar() {
           >
             <Plus className="w-5 h-5" />
           </button>
+          </div>
         </div>
         <div className="flex gap-2 px-4 pb-2">
           {(

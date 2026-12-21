@@ -85,6 +85,7 @@ export interface Lyrics {
 
 export interface LibraryStats {
   musicDir: string;
+  musicDirExists: boolean;
   lyricsOnline: boolean;
   tracks: number;
   artists: number;

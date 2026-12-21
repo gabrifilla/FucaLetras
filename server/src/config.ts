@@ -3,8 +3,14 @@ import fs from "node:fs";
 
 const root = path.resolve(import.meta.dirname, "../..");
 
+// Carrega o .env da raiz do projeto (MUSIC_DIR, PORT...). Variáveis já definidas no sistema têm prioridade.
+const envFile = path.join(root, ".env");
+if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
+
 function resolveFromRoot(value: string | undefined, fallback: string) {
-  const v = value && value.trim() !== "" ? value : fallback;
+  // Aceita aspas e "~" no caminho, comuns quando se cola um caminho do Windows Explorer
+  let v = value?.trim().replace(/^["']|["']$/g, "") || fallback;
+  if (v.startsWith("~")) v = path.join(process.env.USERPROFILE ?? process.env.HOME ?? "", v.slice(1));
   return path.isAbsolute(v) ? v : path.resolve(root, v);
 }
 

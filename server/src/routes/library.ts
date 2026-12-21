@@ -6,7 +6,6 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import type { AppContext } from "../app.js";
 import { tracks } from "../db/schema.js";
-import { scanLibrary } from "../library/scanner.js";
 import { getLyrics, saveManualLyrics } from "../lyrics/service.js";
 import { lyrics } from "../db/schema.js";
 import { decodeKey, encodeKey, trackDto } from "./util.js";
@@ -49,11 +48,11 @@ export function libraryRoutes(ctx: AppContext) {
       })
       .from(tracks)
       .get();
-    return c.json({ musicDir: config.musicDir, lyricsOnline: config.lyricsOnline, ...s });
+    return c.json({ musicDir: config.musicDir, musicDirExists: fs.existsSync(config.musicDir), lyricsOnline: config.lyricsOnline, ...s });
   });
 
   app.post("/library/scan", async (c) => {
-    const result = await scanLibrary(db, config.musicDir, coversDir);
+    const result = await ctx.scan();
     return c.json(result);
   });
 

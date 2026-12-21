@@ -6,11 +6,14 @@ import path from "node:path";
 import type { Config } from "./config.js";
 import type { DB } from "./db/index.js";
 import { libraryRoutes } from "./routes/library.js";
+import type { ScanResult } from "./library/scanner.js";
 import { playlistRoutes } from "./routes/playlists.js";
 
 export interface AppContext {
   db: DB;
   config: Config;
+  /** Escaneia a pasta de músicas (uma varredura por vez) */
+  scan: () => Promise<ScanResult>;
 }
 
 export function createApp(ctx: AppContext, opts: { log?: boolean } = {}) {
@@ -29,8 +32,7 @@ export function createApp(ctx: AppContext, opts: { log?: boolean } = {}) {
   // Em produção a API também entrega o frontend já compilado
   const dist = ctx.config.webDist;
   if (fs.existsSync(path.join(dist, "index.html"))) {
-    const root = path.relative(process.cwd(), dist) || ".";
-    app.use("/*", serveStatic({ root }));
+    app.use("/*", serveStatic({ root: dist }));
     const index = fs.readFileSync(path.join(dist, "index.html"), "utf8");
     app.get("*", (c) => c.html(index));
   }
