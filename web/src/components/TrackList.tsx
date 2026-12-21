@@ -41,7 +41,7 @@ export function TrackList({ tracks, context, showCover = true, showAlbum = true,
   return (
     <div className="text-sm text-muted" role="grid">
       <div
-        className="grid gap-4 px-4 h-9 items-center border-b border-white/10 mb-2"
+        className="grid gap-4 px-4 h-9 items-center border-b border-line/60 mb-2 text-xs font-bold uppercase tracking-[0.08em] whitespace-nowrap"
         style={{ gridTemplateColumns: cols }}
       >
         <span className="text-right">#</span>
@@ -62,17 +62,17 @@ export function TrackList({ tracks, context, showCover = true, showAlbum = true,
             role="row"
             onDoubleClick={() => playTracks(tracks, i, context)}
             onContextMenu={(e) => menu.open(e, <TrackMenu track={t} playlistId={playlistId} />)}
-            className="group grid gap-4 px-4 h-14 items-center rounded-md hover:bg-white/10 focus-within:bg-white/10"
+            className={`group grid gap-4 px-4 h-14 items-center rounded-xl hover:bg-elevated focus-within:bg-elevated ${activeAny ? "bg-elevated/60" : ""}`}
             style={{ gridTemplateColumns: cols }}
           >
-            <div className="relative flex justify-end items-center text-base tabular-nums">
-              <span className={`group-hover:invisible ${activeAny ? "text-accent" : ""}`}>
-                {playingThis ? <Equalizer /> : numbered === "trackNo" ? (t.trackNo ?? i + 1) : i + 1}
+            <div className="relative flex justify-end items-center font-display text-lg font-bold tabular-nums">
+              <span className={`group-hover:invisible ${activeAny ? "text-amber" : "text-subtle"}`}>
+                {playingThis ? <Equalizer /> : String(numbered === "trackNo" ? (t.trackNo ?? i + 1) : i + 1).padStart(2, "0")}
               </span>
               <button
                 type="button"
                 aria-label={playingThis ? "Pausar" : `Tocar ${t.title}`}
-                className="absolute right-0 invisible group-hover:visible text-white"
+                className="absolute right-0 invisible group-hover:visible text-accent"
                 onClick={() => (active || activeAny ? toggle() : playTracks(tracks, i, context))}
               >
                 {playingThis ? <Pause className="w-4 h-4" fill="currentColor" /> : <Play className="w-4 h-4" fill="currentColor" />}
@@ -81,16 +81,16 @@ export function TrackList({ tracks, context, showCover = true, showAlbum = true,
             <div className="flex items-center gap-3 min-w-0">
               {showCover && <Cover src={t.coverUrl} className="w-10 h-10 rounded shrink-0" />}
               <div className="min-w-0">
-                <div className={`truncate text-base ${activeAny ? "text-accent" : "text-white"}`}>{t.title}</div>
+                <div className={`truncate text-base ${activeAny ? "text-amber font-semibold" : "text-paper"}`}>{t.title}</div>
                 {showArtist && (
-                  <Link to={`/artist/${t.artistId}`} className="truncate block hover:underline hover:text-white">
+                  <Link to={`/artist/${t.artistId}`} className="truncate block hover:underline hover:text-paper">
                     {t.artist}
                   </Link>
                 )}
               </div>
             </div>
             {showAlbum && (
-              <Link to={`/album/${t.albumId}`} className="truncate hover:underline hover:text-white hidden md:block">
+              <Link to={`/album/${t.albumId}`} className="truncate hover:underline hover:text-paper hidden md:block">
                 {t.album}
               </Link>
             )}
@@ -98,9 +98,9 @@ export function TrackList({ tracks, context, showCover = true, showAlbum = true,
             <div className="flex items-center justify-end gap-3">
               <button
                 type="button"
-                aria-label={t.liked ? "Remover das curtidas" : "Curtir"}
+                aria-label={t.liked ? "Remover das Favoritas" : "Favoritar"}
                 onClick={() => like.mutate(t)}
-                className={`${t.liked ? "text-accent" : "invisible group-hover:visible hover:text-white"} hover:scale-105`}
+                className={`${t.liked ? "text-accent" : "invisible group-hover:visible hover:text-paper"} hover:scale-105`}
               >
                 <Heart className="w-4 h-4" fill={t.liked ? "currentColor" : "none"} />
               </button>
@@ -109,7 +109,7 @@ export function TrackList({ tracks, context, showCover = true, showAlbum = true,
                 type="button"
                 aria-label={`Mais opções para ${t.title}`}
                 onClick={(e) => menu.open(e, <TrackMenu track={t} playlistId={playlistId} />)}
-                className="invisible group-hover:visible hover:text-white"
+                className="invisible group-hover:visible hover:text-paper"
               >
                 <Ellipsis className="w-5 h-5" />
               </button>

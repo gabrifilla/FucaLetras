@@ -48,7 +48,7 @@ export function TrackMenu({ track, playlistId }: { track: Track; playlistId?: st
         </MenuItem>
       )}
       <MenuItem icon={Heart} onClick={() => like.mutate(track)}>
-        {track.liked ? "Remover das Músicas Curtidas" : "Salvar em Músicas Curtidas"}
+        {track.liked ? "Remover das Favoritas" : "Salvar nas Favoritas"}
       </MenuItem>
       <MenuItem
         icon={ListEnd}

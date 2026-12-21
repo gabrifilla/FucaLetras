@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { FolderSync, Heart, Play } from "lucide-react";
+import { FolderSync, Play } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { api } from "../lib/api";
 import { useDominantColor } from "../lib/color";
@@ -7,14 +7,15 @@ import { greeting } from "../lib/format";
 import { refreshLibrary, useAlbums, useArtists, useLibrary, useLiked, usePlaylists, useTracks } from "../lib/queries";
 import { usePlayer } from "../store/player";
 import { useUi } from "../store/ui";
-import { Cover, Mosaic } from "../components/Cover";
+import { Cover, FavoritesCover, Mosaic } from "../components/Cover";
+import { Eyebrow } from "../components/PlayButton";
 import { CardGrid, MediaCard, Section } from "../components/MediaCard";
 import { Page } from "../components/Page";
 
 function Shortcut({ to, title, image, onPlay }: { to: string; title: string; image: React.ReactNode; onPlay: () => void }) {
   return (
-    <Link to={to} className="group flex items-center gap-3 rounded bg-white/[0.07] hover:bg-white/[0.15] transition-colors overflow-hidden h-14 pr-2">
-      <div className="w-14 h-14 shrink-0 shadow-lg">{image}</div>
+    <Link to={to} className="group flex items-center gap-3 rounded-xl bg-elevated hover:bg-highlight transition-colors overflow-hidden h-16 pr-3">
+      <div className="w-16 h-16 shrink-0">{image}</div>
       <span className="font-bold text-sm truncate flex-1">{title}</span>
       <button
         type="button"
@@ -23,7 +24,7 @@ function Shortcut({ to, title, image, onPlay }: { to: string; title: string; ima
           e.preventDefault();
           onPlay();
         }}
-        className="w-9 h-9 rounded-full bg-accent text-black items-center justify-center shadow-lg hidden group-hover:flex"
+        className="w-9 h-9 rounded-[10px] bg-accent text-accent-ink items-center justify-center hidden group-hover:flex"
       >
         <Play className="w-4 h-4 ml-0.5" fill="currentColor" />
       </button>
@@ -44,7 +45,7 @@ export function Home() {
   const ctxHref = usePlayer((s) => s.context?.href);
   const toast = useUi((s) => s.toast);
   const featured = played[0] ?? recent[0];
-  const color = useDominantColor(featured?.coverUrl, "#1e3a5f");
+  const color = useDominantColor(featured?.coverUrl, "#ff85ad");
 
   const scan = useMutation({
     mutationFn: api.scan,
@@ -69,28 +70,36 @@ export function Home() {
 
   const recentlyPlayedAlbums = [...new Map(played.map((t) => [t.albumId, t])).values()].slice(0, 6);
   const shortcuts = [
-    ...(liked.length ? [{ key: "liked", to: "/liked", title: "Músicas Curtidas", image: <div className="w-full h-full bg-gradient-to-br from-indigo-700 via-violet-500 to-emerald-200 flex items-center justify-center"><Heart className="w-5 h-5" fill="white" /></div>, onPlay: () => playTracks(liked, 0, { label: "Músicas Curtidas", href: "/liked" }) }] : []),
+    ...(liked.length ? [{ key: "liked", to: "/liked", title: "Favoritas", image: <FavoritesCover className="w-full h-full !rounded-none" />, onPlay: () => playTracks(liked, 0, { label: "Favoritas", href: "/liked" }) }] : []),
     ...playlists.slice(0, 3).map((p) => ({ key: p.id, to: `/playlist/${p.id}`, title: p.name, image: <Mosaic urls={p.coverUrls} className="w-full h-full !rounded-none" />, onPlay: () => playPlaylist(p.id, p.name) })),
     ...(recentlyPlayedAlbums.length ? recentlyPlayedAlbums.map((t) => ({ key: t.albumId, to: `/album/${t.albumId}`, title: t.album, image: <Cover src={t.coverUrl} className="w-full h-full !rounded-none" />, onPlay: () => playAlbum(t.albumId, t.album) })) : albums.slice(0, 6).map((a) => ({ key: a.id, to: `/album/${a.id}`, title: a.name, image: <Cover src={a.coverUrl} className="w-full h-full !rounded-none" />, onPlay: () => playAlbum(a.id, a.name) }))),
   ].slice(0, 8);
 
   return (
     <Page color={color}>
-      <div className="px-6 pt-20 pb-8" style={{ background: `linear-gradient(to bottom, color-mix(in srgb, ${color} 70%, #121212) 0, #121212 320px)` }}>
-        <h1 className="text-3xl font-bold tracking-tight mb-5">{greeting()}</h1>
+      <div className="relative px-6 pt-20 pb-8">
+        <div className="absolute inset-x-0 top-0 h-[480px] pointer-events-none" style={{ background: `radial-gradient(ellipse 50% 70% at 88% 0%, color-mix(in srgb, ${color} 28%, transparent), transparent 72%)` }} />
+        <div className="relative mb-8">
+          <Eyebrow>Sua música. Suas letras.</Eyebrow>
+          <h1 className="font-display text-6xl @3xl:text-7xl font-extrabold leading-[0.9] mt-3">
+            {greeting()}.
+            <br />
+            <span className="text-accent">Bora cantar junto.</span>
+          </h1>
+        </div>
 
         {library && library.tracks === 0 ? (
-          <div className="rounded-lg bg-white/[0.07] p-8 max-w-2xl">
-            <h2 className="text-2xl font-bold mb-2">Sua biblioteca está vazia</h2>
-            <p className="text-muted mb-6">
-              Coloque seus arquivos de música em <code className="text-white">{library.musicDir}</code> (ou altere <code className="text-white">MUSIC_DIR</code> no arquivo <code className="text-white">.env</code>) e atualize a biblioteca.
+          <div className="relative rounded-2xl bg-paper text-ink p-8 max-w-2xl">
+            <h2 className="font-display text-4xl font-extrabold mb-2">Sua biblioteca está vazia</h2>
+            <p className="text-ink-muted mb-6">
+              Coloque seus arquivos de música em <code className="text-berry font-semibold">{library.musicDir}</code> (ou altere <code className="text-berry font-semibold">MUSIC_DIR</code> no arquivo <code className="text-berry font-semibold">.env</code>) e atualize a biblioteca.
             </p>
-            <button type="button" onClick={() => scan.mutate()} disabled={scan.isPending} className="flex items-center gap-2 px-6 h-12 rounded-full bg-accent text-black font-bold hover:scale-105 transition">
+            <button type="button" onClick={() => scan.mutate()} disabled={scan.isPending} className="flex items-center gap-2 px-6 h-12 rounded-xl bg-accent text-accent-ink font-bold hover:bg-accent-strong transition">
               <FolderSync className={`w-5 h-5 ${scan.isPending ? "animate-spin" : ""}`} /> Procurar músicas
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 @xl:grid-cols-2 @4xl:grid-cols-4 gap-2 mb-10">
+          <div className="relative grid grid-cols-1 @xl:grid-cols-2 @4xl:grid-cols-4 gap-2 mb-12">
             {shortcuts.map(({ key, ...s }) => (
               <Shortcut key={key} {...s} />
             ))}
@@ -142,7 +151,7 @@ export function Home() {
             <span>
               {library.tracks} músicas • {library.artists} artistas • {library.albums} álbuns
             </span>
-            <button type="button" onClick={() => scan.mutate()} disabled={scan.isPending} className="flex items-center gap-2 font-semibold hover:text-white">
+            <button type="button" onClick={() => scan.mutate()} disabled={scan.isPending} className="flex items-center gap-2 font-semibold text-amber hover:text-paper">
               <FolderSync className={`w-4 h-4 ${scan.isPending ? "animate-spin" : ""}`} /> Atualizar biblioteca
             </button>
           </div>

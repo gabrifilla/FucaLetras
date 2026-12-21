@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router";
-import { Heart, House, Library, Plus, Search, Volume2 } from "lucide-react";
+import { House, Library, Plus, Search, Volume2 } from "lucide-react";
 import { api } from "../lib/api";
 import { plural } from "../lib/format";
 import { queryClient, useAlbums, useArtists, useLiked, usePlaylists } from "../lib/queries";
 import { usePlayer } from "../store/player";
 import { useUi } from "../store/ui";
-import { Cover, Mosaic } from "./Cover";
+import { Cover, FavoritesCover, Mosaic } from "./Cover";
+import { Brand } from "./Brand";
 
 type Filter = "playlists" | "artists" | "albums";
 
@@ -15,11 +16,11 @@ function NavItem({ to, icon: Icon, label }: { to: string; icon: typeof House; la
     <NavLink
       to={to}
       end
-      className={({ isActive }) => `flex items-center gap-5 px-3 h-10 font-bold transition-colors ${isActive ? "text-white" : "text-muted hover:text-white"}`}
+      className={({ isActive }) => `relative flex items-center gap-4 px-3 h-11 rounded-xl font-bold transition-colors ${isActive ? "text-paper bg-elevated" : "text-muted hover:text-paper"}`}
     >
       {({ isActive }) => (
         <>
-          <Icon className="w-6 h-6" strokeWidth={isActive ? 2.6 : 2} />
+          <Icon className={`w-5 h-5 ${isActive ? "text-amber" : ""}`} strokeWidth={isActive ? 2.6 : 2} />
           <span>{label}</span>
         </>
       )}
@@ -32,14 +33,14 @@ function LibraryItem({ to, title, subtitle, cover, round }: { to: string; title:
   return (
     <NavLink
       to={to}
-      className={({ isActive }) => `flex items-center gap-3 p-2 rounded-md hover:bg-white/[0.07] ${isActive ? "bg-white/10" : ""}`}
+      className={({ isActive }) => `flex items-center gap-3 p-2 rounded-xl hover:bg-elevated ${isActive ? "bg-elevated ring-1 ring-line" : ""}`}
     >
       <div className={`w-12 h-12 shrink-0 ${round ? "rounded-full" : ""}`}>{cover}</div>
       <div className="min-w-0 flex-1">
-        <div className={`truncate ${playingHref === to ? "text-accent" : ""}`}>{title}</div>
+        <div className={`truncate ${playingHref === to ? "text-amber font-semibold" : ""}`}>{title}</div>
         <div className="text-sm text-muted truncate">{subtitle}</div>
       </div>
-      {playingHref === to && <Volume2 className="w-4 h-4 text-accent shrink-0" />}
+      {playingHref === to && <Volume2 className="w-4 h-4 text-amber shrink-0" />}
     </NavLink>
   );
 }
@@ -62,22 +63,25 @@ export function Sidebar() {
 
   return (
     <aside className="flex flex-col gap-2 min-h-0 w-full">
-      <nav className="bg-surface rounded-lg px-3 py-2">
+      <nav className="bg-surface rounded-2xl px-3 py-3 space-y-1">
+        <div className="pb-3 mb-1 border-b border-line/60">
+          <Brand />
+        </div>
         <NavItem to="/" icon={House} label="Início" />
         <NavItem to="/search" icon={Search} label="Buscar" />
       </nav>
-      <div className="bg-surface rounded-lg flex-1 min-h-0 flex flex-col">
+      <div className="bg-surface rounded-2xl flex-1 min-h-0 flex flex-col">
         <div className="flex items-center justify-between px-4 pt-3 pb-2">
-          <NavLink to="/library" className="flex items-center gap-3 font-bold text-muted hover:text-white">
-            <Library className="w-6 h-6" />
-            Sua Biblioteca
+          <NavLink to="/library" className="flex items-center gap-3 font-display text-xl font-bold text-paper hover:text-amber">
+            <Library className="w-5 h-5" />
+            Sua biblioteca
           </NavLink>
           <button
             type="button"
             onClick={createPlaylist}
             aria-label="Criar playlist"
             title="Criar playlist"
-            className="w-8 h-8 rounded-full flex items-center justify-center text-muted hover:text-white hover:bg-white/10"
+            className="w-8 h-8 rounded-[10px] flex items-center justify-center text-accent-ink bg-accent hover:bg-accent-strong"
           >
             <Plus className="w-5 h-5" />
           </button>
@@ -94,7 +98,7 @@ export function Sidebar() {
               key={key}
               type="button"
               onClick={() => setFilter(key)}
-              className={`px-3 h-8 rounded-full text-sm transition-colors ${filter === key ? "bg-white text-black" : "bg-white/[0.07] hover:bg-white/10"}`}
+              className={`px-3 h-8 rounded-[10px] text-sm font-semibold transition-colors ${filter === key ? "bg-amber text-ink" : "bg-elevated text-muted hover:text-paper hover:bg-highlight"}`}
             >
               {label}
             </button>
@@ -105,13 +109,9 @@ export function Sidebar() {
             <>
               <LibraryItem
                 to="/liked"
-                title="Músicas Curtidas"
+                title="Favoritas"
                 subtitle={`Playlist • ${plural(liked.length, "música", "músicas")}`}
-                cover={
-                  <div className="w-12 h-12 rounded-md bg-gradient-to-br from-indigo-700 via-violet-500 to-emerald-200 flex items-center justify-center">
-                    <Heart className="w-5 h-5" fill="white" />
-                  </div>
-                }
+                cover={<FavoritesCover className="w-12 h-12" />}
               />
               {playlists.map((p) => (
                 <LibraryItem

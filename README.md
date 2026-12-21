@@ -1,6 +1,6 @@
 # FucaLetras 2.0
 
-Player de música com **letras sincronizadas**, com visual inspirado nos players de streaming modernos.
+Player de música com **letras sincronizadas**. A organização da tela se inspira nos players de streaming, mas a identidade visual é própria, da mesma família do [Karaoke Míque](https://github.com/gabrifilla/KaraokeMique).
 É a reescrita completa do TCC FucaLetras (WinForms + SQL Server), agora como aplicação web que roda em qualquer sistema.
 
 ![Tela do álbum](docs/album.png)
@@ -19,6 +19,20 @@ Player de música com **letras sincronizadas**, com visual inspirado nos players
 | Início | Letra |
 | --- | --- |
 | ![Início](docs/inicio.png) | ![Letra](docs/letra.png) |
+
+## Identidade visual
+
+| Papel | Valor |
+| --- | --- |
+| Fundo | Carvão quente `#191519`, superfícies `#221b22`, `#2b232b`, `#3b2b35` |
+| Destaque e leitura | Creme `#fff4e4` com texto em tinta `#36212e` (barra do player, cartão "Agora tocando", palco da letra) |
+| Ações | Rosa `#ff85ad` com texto `#301321` (tocar, criar, salvar) |
+| Seleção e "tocando agora" | Âmbar `#ffd166` |
+| Verso atual da letra | Framboesa `#c0265f` |
+| Títulos | Barlow Condensed 700/800 em caixa-alta |
+| Texto e controles | Inter |
+
+Cantos de 10 a 24px, botões quadrados arredondados (nada de pílulas), sem sombras pesadas e cor viva só nos detalhes. A cor da capa aparece apenas como um brilho suave no topo das páginas.
 
 ## Como rodar
 

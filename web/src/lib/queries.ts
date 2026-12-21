@@ -34,7 +34,7 @@ export function useToggleLike() {
     mutationFn: (t: Track) => api.like(t.id, !t.liked),
     onSuccess: (t) => {
       usePlayer.getState().patchTrack(t);
-      toast(t.liked ? "Adicionada às Músicas Curtidas" : "Removida das Músicas Curtidas");
+      toast(t.liked ? "Adicionada às Favoritas" : "Removida das Favoritas");
       refreshLibrary();
     },
   });
