@@ -37,8 +37,8 @@ function Layout() {
   useKeyboardShortcuts();
   const panel = useUi((s) => s.rightPanel);
   return (
-    <div className="h-full flex flex-col p-2 gap-2">
-      <div className={`flex-1 min-h-0 grid gap-2 ${panel ? "grid-cols-[300px_1fr_340px]" : "grid-cols-[300px_1fr]"}`}>
+    <div className="h-full flex flex-col p-3 gap-3">
+      <div className={`flex-1 min-h-0 grid gap-3 ${panel ? "grid-cols-[300px_1fr_340px]" : "grid-cols-[300px_1fr]"}`}>
         <Sidebar />
         <main className="min-w-0 min-h-0">
           <Routes>

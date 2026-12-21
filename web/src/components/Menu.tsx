@@ -59,7 +59,7 @@ export function MenuProvider({ children }: { children: React.ReactNode }) {
             ref={ref}
             role="menu"
             style={{ left: pos.x, top: pos.y }}
-            className="fixed z-50 min-w-56 rounded-md bg-highlight p-1 shadow-2xl shadow-black/60 text-sm"
+            className="fixed z-50 min-w-56 rounded-xl bg-elevated border border-line p-1 shadow-xl shadow-black/40 text-sm"
             onClick={(e) => e.stopPropagation()}
           >
             {state.content}
@@ -80,9 +80,9 @@ export function MenuItem({ icon: Icon, children, onClick, danger }: { icon?: Rea
         close();
         onClick();
       }}
-      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-sm hover:bg-white/10 text-left ${danger ? "text-red-400" : "text-white/90"}`}
+      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-highlight text-left ${danger ? "text-accent" : "text-paper"}`}
     >
-      {Icon && <Icon className="w-4 h-4 text-muted" />}
+      {Icon && <Icon className="w-4 h-4 text-blush" />}
       <span className="flex-1">{children}</span>
     </button>
   );
@@ -92,13 +92,13 @@ export function SubMenu({ icon: Icon, label, children }: { icon?: React.Componen
   const [open, setOpen] = useState(false);
   return (
     <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <div className="w-full flex items-center gap-3 px-3 py-2.5 rounded-sm hover:bg-white/10 text-white/90 cursor-default">
-        {Icon && <Icon className="w-4 h-4 text-muted" />}
+      <div className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-highlight text-paper cursor-default">
+        {Icon && <Icon className="w-4 h-4 text-blush" />}
         <span className="flex-1">{label}</span>
         <ChevronRight className="w-4 h-4" />
       </div>
       {open && (
-        <div className="absolute right-full top-0 mr-1 min-w-48 max-h-72 overflow-y-auto rounded-md bg-highlight p-1 shadow-2xl shadow-black/60">
+        <div className="absolute right-full top-0 mr-1 min-w-48 max-h-72 overflow-y-auto rounded-xl bg-elevated border border-line p-1 shadow-xl shadow-black/40">
           {children}
         </div>
       )}
@@ -106,4 +106,4 @@ export function SubMenu({ icon: Icon, label, children }: { icon?: React.Componen
   );
 }
 
-export const MenuSeparator = () => <div className="my-1 h-px bg-white/10" />;
+export const MenuSeparator = () => <div className="my-1 h-px bg-line" />;

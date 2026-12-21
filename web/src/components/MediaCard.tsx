@@ -15,12 +15,12 @@ interface Props {
 
 export function MediaCard({ to, title, subtitle, cover, covers, round, playing, onPlay }: Props) {
   return (
-    <Link to={to} className="group relative p-3 rounded-lg hover:bg-white/[0.07] transition-colors flex flex-col gap-2 min-w-0">
+    <Link to={to} className="group relative p-3 rounded-2xl hover:bg-elevated transition-colors flex flex-col gap-3 min-w-0">
       <div className="relative">
         {covers ? (
-          <Mosaic urls={covers} className="w-full shadow-lg shadow-black/50" />
+          <Mosaic urls={covers} className="w-full" />
         ) : (
-          <Cover src={cover} rounded={round ? "full" : "md"} kind={round ? "artist" : "track"} className="w-full shadow-lg shadow-black/50" />
+          <Cover src={cover} rounded={round ? "full" : "md"} kind={round ? "artist" : "track"} className="w-full" />
         )}
         {onPlay && (
           <div
@@ -29,6 +29,7 @@ export function MediaCard({ to, title, subtitle, cover, covers, round, playing, 
             }`}
           >
             <PlayButton
+              size="sm"
               playing={playing}
               onClick={(e) => {
                 e.preventDefault();
@@ -40,7 +41,7 @@ export function MediaCard({ to, title, subtitle, cover, covers, round, playing, 
         )}
       </div>
       <div className="min-w-0">
-        <div className="font-semibold truncate">{title}</div>
+        <div className={`font-semibold truncate ${playing ? "text-amber" : ""}`}>{title}</div>
         <div className="text-sm text-muted truncate">{subtitle}</div>
       </div>
     </Link>
@@ -53,12 +54,12 @@ export function CardGrid({ children }: { children: React.ReactNode }) {
 
 export function Section({ title, to, children }: { title: string; to?: string; children: React.ReactNode }) {
   return (
-    <section className="mb-8">
-      <div className="flex items-end justify-between mb-2">
-        <h2 className="text-2xl font-bold tracking-tight">{to ? <Link to={to} className="hover:underline">{title}</Link> : title}</h2>
+    <section className="mb-10">
+      <div className="flex items-end justify-between mb-3 border-b border-line/60 pb-2">
+        <h2 className="font-display text-3xl font-extrabold">{to ? <Link to={to} className="hover:text-amber">{title}</Link> : title}</h2>
         {to && (
-          <Link to={to} className="text-sm font-semibold text-muted hover:underline">
-            Mostrar tudo
+          <Link to={to} className="text-sm font-semibold text-muted hover:text-amber">
+            Ver tudo
           </Link>
         )}
       </div>

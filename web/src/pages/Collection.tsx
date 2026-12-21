@@ -1,5 +1,5 @@
 import { useParams, useNavigate, Link } from "react-router";
-import { Clock3, Ellipsis, Heart, Pencil, Shuffle, Trash2 } from "lucide-react";
+import { Ellipsis, ListMusic, Pencil, Shuffle, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api, type Track } from "../lib/api";
 import { useDominantColor } from "../lib/color";
@@ -7,7 +7,7 @@ import { formatTotal, plural } from "../lib/format";
 import { queryClient, useAlbum, useArtist, useLiked, usePlaylist, useTracks } from "../lib/queries";
 import { usePlayer, type PlayContext } from "../store/player";
 import { useUi } from "../store/ui";
-import { Cover, Mosaic } from "../components/Cover";
+import { Cover, FavoritesCover, Mosaic } from "../components/Cover";
 import { CardGrid, MediaCard, Section } from "../components/MediaCard";
 import { MenuItem, useMenu } from "../components/Menu";
 import { Modal, Field, inputClass, PrimaryButton } from "../components/Modal";
@@ -33,8 +33,8 @@ function Actions({ tracks, context, extra }: { tracks: Track[]; context: PlayCon
   return (
     <>
       <PlayButton size="lg" playing={p.playing} onClick={p.onPlay} className={tracks.length ? "" : "opacity-50 pointer-events-none"} />
-      <button type="button" aria-label="Aleatório" onClick={p.toggleShuffle} className={`hover:scale-105 ${p.shuffle ? "text-accent" : "text-muted hover:text-white"}`}>
-        <Shuffle className="w-7 h-7" />
+      <button type="button" aria-label="Aleatório" onClick={p.toggleShuffle} className={`w-11 h-11 rounded-xl flex items-center justify-center ${p.shuffle ? "text-amber bg-elevated" : "text-muted hover:text-paper hover:bg-elevated"}`}>
+        <Shuffle className="w-6 h-6" />
       </button>
       {extra}
     </>
@@ -59,7 +59,7 @@ function NotFound({ what }: { what: string }) {
   return (
     <Page>
       <div className="pt-32 text-center">
-        <h1 className="text-3xl font-bold mb-2">{what} não encontrado(a)</h1>
+        <h1 className="font-display text-4xl font-extrabold mb-2">{what} não encontrado(a)</h1>
         <Link to="/" className="text-muted hover:underline">
           Voltar para o início
         </Link>
@@ -87,7 +87,7 @@ export function AlbumPage() {
         image={<Cover src={data.coverUrl} className="w-full h-full" />}
         meta={
           <>
-            <Link to={`/artist/${data.artistId}`} className="font-bold text-white hover:underline">
+            <Link to={`/artist/${data.artistId}`} className="font-bold text-paper hover:underline">
               {data.artist}
             </Link>
             {data.year && (
@@ -115,8 +115,8 @@ function StickyPlay({ tracks, context, title }: { tracks: Track[]; context: Play
   const p = useCollectionPlayback(tracks, context);
   return (
     <>
-      <PlayButton playing={p.playing} onClick={p.onPlay} className="!w-11 !h-11" />
-      <span className="text-2xl font-bold truncate">{title}</span>
+      <PlayButton size="sm" playing={p.playing} onClick={p.onPlay} />
+      <span className="font-display text-3xl font-extrabold truncate">{title}</span>
     </>
   );
 }
@@ -144,10 +144,10 @@ export function ArtistPage() {
         <Actions tracks={data.tracks} context={context} />
       </ActionBar>
       <div className="relative px-6 pb-10">
-        <h2 className="text-2xl font-bold mb-4">Populares</h2>
+        <h2 className="font-display text-3xl font-extrabold mb-4">Mais tocadas</h2>
         <TrackList tracks={popular} context={context} showArtist={false} showAlbum={false} />
         {data.tracks.length > 5 && (
-          <button type="button" onClick={() => setExpanded(!expanded)} className="mt-3 px-4 text-sm font-bold text-muted hover:text-white">
+          <button type="button" onClick={() => setExpanded(!expanded)} className="mt-3 px-4 text-sm font-bold text-muted hover:text-paper">
             {expanded ? "Mostrar menos" : "Ver mais"}
           </button>
         )}
@@ -177,19 +177,17 @@ export function ArtistPage() {
 
 export function LikedPage() {
   const { data = [], isLoading } = useLiked();
-  const color = "#5038a0";
+  const color = "#ff85ad";
   if (isLoading) return <Loading />;
-  const context = { label: "Músicas Curtidas", href: "/liked" };
+  const context = { label: "Favoritas", href: "/liked" };
   return (
-    <Page color={color} stickyTitle={<StickyPlay tracks={data} context={context} title="Músicas Curtidas" />}>
+    <Page color={color} stickyTitle={<StickyPlay tracks={data} context={context} title="Favoritas" />}>
       <Hero
         color={color}
         type="Playlist"
-        title="Músicas Curtidas"
+        title="Favoritas"
         image={
-          <div className="w-full h-full rounded-md bg-gradient-to-br from-indigo-700 via-violet-500 to-emerald-200 flex items-center justify-center">
-            <Heart className="w-20 h-20" fill="white" />
-          </div>
+          <FavoritesCover className="w-full h-full !rounded-none" iconClass="w-20 h-20" />
         }
         meta={<>{plural(data.length, "música", "músicas")}</>}
       />
@@ -200,7 +198,7 @@ export function LikedPage() {
         {data.length ? (
           <TrackList tracks={data} context={context} showAdded />
         ) : (
-          <EmptyState title="As músicas que você curtir aparecem aqui" text="Salve músicas tocando no ícone de coração." />
+          <EmptyState title="As músicas favoritas aparecem aqui" text="Salve músicas tocando no ícone de coração." />
         )}
       </div>
     </Page>
@@ -210,9 +208,9 @@ export function LikedPage() {
 function EmptyState({ title, text }: { title: string; text: string }) {
   return (
     <div className="py-16 text-center">
-      <h3 className="text-2xl font-bold mb-2">{title}</h3>
+      <h3 className="font-display text-4xl font-extrabold mb-2">{title}</h3>
       <p className="text-muted mb-6">{text}</p>
-      <Link to="/search" className="inline-flex px-8 h-12 items-center rounded-full bg-white text-black font-bold hover:scale-105 transition">
+      <Link to="/search" className="inline-flex px-8 h-12 items-center rounded-xl bg-accent text-accent-ink font-bold hover:bg-accent-strong transition">
         Encontrar músicas
       </Link>
     </div>
@@ -241,15 +239,15 @@ export function PlaylistPage() {
         image={
           <button type="button" onClick={() => setEditing(true)} className="block w-full h-full group relative" aria-label="Editar detalhes">
             <Mosaic urls={data.coverUrls} className="w-full h-full" />
-            <span className="absolute inset-0 rounded-md bg-black/60 hidden group-hover:flex items-center justify-center">
+            <span className="absolute inset-0 bg-canvas/70 hidden group-hover:flex items-center justify-center">
               <Pencil className="w-12 h-12" />
             </span>
           </button>
         }
         meta={
           <>
-            {data.description && <p className="w-full text-white/70 mb-1">{data.description}</p>}
-            <span className="font-bold text-white">Você</span>
+            {data.description && <p className="w-full text-muted mb-1">{data.description}</p>}
+            <span className="font-bold text-paper">Sua playlist</span>
             <Dot />
             {plural(data.tracks.length, "música", "músicas")}
             {total > 0 && <>, {formatTotal(total)}</>}
@@ -264,7 +262,7 @@ export function PlaylistPage() {
             <button
               type="button"
               aria-label="Mais opções"
-              className="text-muted hover:text-white"
+              className="text-muted hover:text-paper"
               onClick={(e) =>
                 menu.open(
                   e,
@@ -336,7 +334,7 @@ function EditPlaylist({ id, name, description, onClose }: { id: string; name: st
 export function LibraryPage() {
   const [sort, setSort] = useState("title");
   const { data = [], isLoading } = useTracks(sort);
-  const color = "#2d4a3e";
+  const color = "#ffd166";
   const context = { label: "Todas as músicas", href: "/library" };
   if (isLoading) return <Loading />;
   const total = data.reduce((s, t) => s + t.duration, 0);
@@ -347,8 +345,8 @@ export function LibraryPage() {
         type="Biblioteca"
         title="Todas as músicas"
         image={
-          <div className="w-full h-full rounded-md bg-gradient-to-br from-emerald-500 to-teal-900 flex items-center justify-center">
-            <Clock3 className="w-20 h-20" />
+          <div className="w-full h-full bg-amber text-ink flex items-center justify-center">
+            <ListMusic className="w-20 h-20" />
           </div>
         }
         meta={
@@ -366,7 +364,7 @@ export function LibraryPage() {
               aria-label="Ordenar por"
               value={sort}
               onChange={(e) => setSort(e.target.value)}
-              className="ml-auto bg-transparent text-sm text-muted hover:text-white outline-none cursor-pointer"
+              className="ml-auto h-10 px-3 rounded-xl bg-elevated border border-line text-sm text-paper outline-none cursor-pointer"
             >
               <option value="title">Título</option>
               <option value="artist">Artista</option>

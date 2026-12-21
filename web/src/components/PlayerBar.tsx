@@ -13,10 +13,10 @@ function IconButton({ label, active, onClick, children, className = "" }: { labe
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={`relative w-8 h-8 flex items-center justify-center transition-colors hover:scale-105 ${active ? "text-accent" : "text-muted hover:text-white"} ${className}`}
+      className={`relative w-8 h-8 flex items-center justify-center transition-colors hover:scale-105 ${active ? "text-berry" : "text-ink-muted hover:text-ink"} ${className}`}
     >
       {children}
-      {active && <span className="absolute -bottom-0.5 w-1 h-1 rounded-full bg-accent" />}
+      {active && <span className="absolute -bottom-0.5 w-1 h-1 rounded-full bg-berry" />}
     </button>
   );
 }
@@ -49,29 +49,29 @@ export function PlayerBar() {
   const VolumeIcon = s.muted || s.volume === 0 ? VolumeX : s.volume < 0.5 ? Volume1 : Volume2;
 
   return (
-    <footer className="h-[72px] px-2 grid grid-cols-[minmax(180px,1fr)_minmax(320px,2fr)_minmax(180px,1fr)] items-center gap-4">
+    <footer className="h-[76px] px-3 rounded-2xl bg-paper text-ink grid grid-cols-[minmax(180px,1fr)_minmax(320px,2fr)_minmax(180px,1fr)] items-center gap-4">
       <div className="flex items-center gap-3 min-w-0">
         {track && (
           <>
             <button type="button" onClick={() => ui.togglePanel("now-playing")} aria-label="Mostrar tocando agora">
-              <Cover src={track.coverUrl} className="w-14 h-14 rounded" />
+              <Cover src={track.coverUrl} className="w-14 h-14 !rounded-xl" />
             </button>
             <div className="min-w-0">
-              <Link to={`/album/${track.albumId}`} className="block truncate text-sm hover:underline">
+              <Link to={`/album/${track.albumId}`} className="block truncate text-sm font-bold text-ink hover:underline">
                 {track.title}
               </Link>
-              <Link to={`/artist/${track.artistId}`} className="block truncate text-xs text-muted hover:underline hover:text-white">
+              <Link to={`/artist/${track.artistId}`} className="block truncate text-xs text-ink-muted hover:underline hover:text-ink">
                 {track.artist}
               </Link>
             </div>
-            <IconButton label={track.liked ? "Remover das curtidas" : "Curtir"} active={false} onClick={() => like.mutate(track)} className={track.liked ? "!text-accent" : ""}>
+            <IconButton label={track.liked ? "Remover das Favoritas" : "Favoritar"} active={false} onClick={() => like.mutate(track)} className={track.liked ? "!text-berry" : ""}>
               <Heart className="w-4 h-4" fill={track.liked ? "currentColor" : "none"} />
             </IconButton>
           </>
         )}
       </div>
 
-      <div className="flex flex-col items-center gap-1 max-w-[722px] w-full justify-self-center">
+      <div className="flex flex-col items-center gap-0.5 max-w-[722px] w-full justify-self-center">
         <div className="flex items-center gap-4">
           <IconButton label={s.shuffle ? "Desativar aleatório" : "Ativar aleatório"} active={s.shuffle} onClick={s.toggleShuffle}>
             <Shuffle className="w-4 h-4" />
@@ -84,7 +84,7 @@ export function PlayerBar() {
             aria-label={s.isPlaying ? "Pausar" : "Tocar"}
             onClick={s.toggle}
             disabled={!track}
-            className="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center hover:scale-105 active:scale-95 disabled:opacity-50"
+            className="w-10 h-10 rounded-xl bg-accent text-accent-ink flex items-center justify-center hover:bg-accent-strong active:translate-y-px disabled:opacity-50 transition"
           >
             {s.isLoading && s.isPlaying ? (
               <LoaderCircle className="w-4 h-4 animate-spin" />
@@ -101,7 +101,7 @@ export function PlayerBar() {
             {s.repeat === "one" ? <Repeat1 className="w-4 h-4" /> : <Repeat className="w-4 h-4" />}
           </IconButton>
         </div>
-        <div className="group flex items-center gap-2 w-full text-xs text-muted tabular-nums">
+        <div className="group flex items-center gap-2 w-full text-xs text-ink-muted tabular-nums">
           <span className="w-10 text-right">{formatTime(s.currentTime)}</span>
           <Slider label="Progresso" value={s.currentTime} max={s.duration} onChange={s.seek} />
           <span className="w-10">{formatTime(s.duration)}</span>

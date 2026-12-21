@@ -5,7 +5,7 @@ import { api, streamUrl, type Track } from "../lib/api";
 export type RepeatMode = "off" | "all" | "one";
 
 export interface PlayContext {
-  /** Nome exibido, ex.: "Músicas Curtidas" */
+  /** Nome exibido, ex.: "Favoritas" */
   label: string;
   /** Rota de onde a fila veio, ex.: "/album/abc" */
   href: string;

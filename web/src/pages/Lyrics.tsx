@@ -3,11 +3,12 @@ import { Link } from "react-router";
 import { MicVocal, Pencil, RefreshCw } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { api } from "../lib/api";
-import { useDominantColor } from "../lib/color";
 import { queryClient, useLyrics } from "../lib/queries";
 import { audio, currentTrack, usePlayer } from "../store/player";
 import { useUi } from "../store/ui";
 import { Page } from "../components/Page";
+import { Cover } from "../components/Cover";
+import { Eyebrow } from "../components/PlayButton";
 
 /** Índice da linha atual, atualizado a cada quadro para a sincronia ficar precisa. */
 function useActiveLine(times: number[] | null) {
@@ -39,7 +40,6 @@ const SOURCE_LABEL = { tag: "Letra embutida no arquivo", online: "Letra fornecid
 export function LyricsPage() {
   const track = usePlayer(currentTrack);
   const seek = usePlayer((s) => s.seek);
-  const color = useDominantColor(track?.coverUrl, "#4b5563");
   const { data, isLoading } = useLyrics(track?.id);
   const editLyrics = useUi((s) => s.editLyrics);
   const lines = data?.lines?.length ? data.lines : null;
@@ -63,7 +63,7 @@ export function LyricsPage() {
       <Page>
         <div className="pt-32 text-center text-muted">
           <MicVocal className="w-12 h-12 mx-auto mb-4" />
-          <p className="text-xl font-bold text-white mb-2">Toque uma música para ver a letra</p>
+          <p className="font-display text-3xl font-extrabold text-paper mb-2">Dá o play para ver a letra</p>
           <Link to="/" className="hover:underline">
             Ir para o início
           </Link>
@@ -72,76 +72,81 @@ export function LyricsPage() {
     );
   }
 
-  const bg = `color-mix(in srgb, ${color} 85%, #000)`;
   const plainLines = (data?.plain ?? "").split("\n");
 
   return (
-    <div className="h-full rounded-lg overflow-hidden" style={{ background: bg }}>
-      <Page color={bg}>
-        <div
-          ref={container}
-          onWheel={() => (userScrolledAt.current = Date.now())}
-          className="px-10 pt-24 pb-[40vh] max-w-4xl"
-          style={{ background: bg }}
-        >
-          {isLoading && <p className="text-3xl font-bold text-black/50 animate-pulse">Procurando a letra…</p>}
+    <Page>
+      <div className="px-6 pt-20 pb-6">
+        <div className="rounded-3xl bg-paper text-ink overflow-hidden">
+          <div className="flex items-center gap-4 px-8 pt-7 pb-5 border-b border-ink/10">
+            <Cover src={track.coverUrl} className="w-14 h-14 !rounded-xl" />
+            <div className="min-w-0 flex-1">
+              <Eyebrow tone="berry">Agora tocando</Eyebrow>
+              <div className="font-display text-2xl font-extrabold leading-tight truncate">{track.title}</div>
+              <div className="text-sm text-ink-muted truncate">{track.artist}</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => editLyrics(track)}
+              className="flex items-center gap-2 px-4 h-10 rounded-xl text-sm font-bold text-ink-muted hover:text-ink hover:bg-ink/10"
+            >
+              <Pencil className="w-4 h-4" /> Editar letra
+            </button>
+          </div>
 
-          {!isLoading && data?.instrumental && <p className="text-4xl font-bold">♪ Instrumental ♪</p>}
+          <div ref={container} onWheel={() => (userScrolledAt.current = Date.now())} className="px-8 pt-8 pb-[30vh]">
+            {isLoading && <p className="font-display text-4xl font-bold text-ink/30 animate-pulse">Procurando a letra…</p>}
 
-          {!isLoading && !data?.instrumental && !lines && !data?.plain && (
-            <div className="pt-10">
-              <p className="text-4xl font-bold mb-3">Ainda não temos a letra desta música</p>
-              <p className="text-white/80 mb-6">Você pode escrever ou colar a letra, ou tentar buscar de novo na internet.</p>
-              <div className="flex gap-3">
-                <button type="button" onClick={() => editLyrics(track)} className="flex items-center gap-2 px-6 h-12 rounded-full bg-white text-black font-bold hover:scale-105 transition">
-                  <Pencil className="w-4 h-4" /> Adicionar letra
-                </button>
-                <button type="button" onClick={() => refetch.mutate()} disabled={refetch.isPending} className="flex items-center gap-2 px-6 h-12 rounded-full border border-white/50 font-bold hover:border-white hover:scale-105 transition">
-                  <RefreshCw className={`w-4 h-4 ${refetch.isPending ? "animate-spin" : ""}`} /> Buscar de novo
-                </button>
+            {!isLoading && data?.instrumental && <p className="font-display text-5xl font-extrabold">♪ Instrumental ♪</p>}
+
+            {!isLoading && !data?.instrumental && !lines && !data?.plain && (
+              <div className="py-6 max-w-xl">
+                <p className="font-display text-5xl font-extrabold leading-none mb-4">Essa ainda está sem letra</p>
+                <p className="text-ink-muted mb-6">Escreva ou cole a letra, ou tente buscar de novo na internet.</p>
+                <div className="flex gap-3">
+                  <button type="button" onClick={() => editLyrics(track)} className="flex items-center gap-2 px-6 h-12 rounded-xl bg-accent text-accent-ink font-bold hover:bg-accent-strong transition">
+                    <Pencil className="w-4 h-4" /> Adicionar letra
+                  </button>
+                  <button type="button" onClick={() => refetch.mutate()} disabled={refetch.isPending} className="flex items-center gap-2 px-6 h-12 rounded-xl border border-ink/25 font-bold hover:bg-ink/5 transition">
+                    <RefreshCw className={`w-4 h-4 ${refetch.isPending ? "animate-spin" : ""}`} /> Buscar de novo
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {lines && (
-            <div className="space-y-3">
-              {lines.map((l, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  data-line={i}
-                  onClick={() => seek(l.time)}
-                  className={`block text-left text-[2rem] leading-tight font-bold tracking-tight transition-colors duration-300 hover:underline decoration-2 ${
-                    i === active ? "text-white" : i < active ? "text-white/60" : "text-black/70"
-                  } ${l.text ? "" : "h-6"}`}
-                >
-                  {l.text || "♪"}
-                </button>
-              ))}
-            </div>
-          )}
+            {lines && (
+              <div className="space-y-2">
+                {lines.map((l, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    data-line={i}
+                    onClick={() => seek(l.time)}
+                    className={`block text-left font-display uppercase text-[2.6rem] leading-[1.05] font-extrabold transition-all duration-300 origin-left ${
+                      i === active ? "text-berry scale-[1.02]" : i < active ? "text-ink/45 hover:text-ink/70" : "text-ink/80 hover:text-ink"
+                    } ${l.text ? "" : "h-6"}`}
+                  >
+                    {l.text || "♪"}
+                  </button>
+                ))}
+              </div>
+            )}
 
-          {!lines && data?.plain && (
-            <div className="space-y-3">
-              <p className="text-sm font-semibold text-white/70 mb-6">Esta letra não está sincronizada com a música.</p>
-              {plainLines.map((l, i) => (
-                <p key={i} className={`text-[2rem] leading-tight font-bold tracking-tight ${l.trim() ? "" : "h-4"}`}>
-                  {l}
-                </p>
-              ))}
-            </div>
-          )}
+            {!lines && data?.plain && (
+              <div className="space-y-2">
+                <p className="text-sm font-semibold text-ink-muted mb-6">Esta letra não está sincronizada com a música.</p>
+                {plainLines.map((l, i) => (
+                  <p key={i} className={`font-display uppercase text-[2.2rem] leading-[1.05] font-extrabold ${l.trim() ? "" : "h-4"}`}>
+                    {l}
+                  </p>
+                ))}
+              </div>
+            )}
 
-          {data && data.source !== "none" && (
-            <div className="mt-16 flex items-center gap-4 text-sm font-semibold text-white/80">
-              <span>{SOURCE_LABEL[data.source]}</span>
-              <button type="button" onClick={() => editLyrics(track)} className="flex items-center gap-1.5 hover:text-white hover:underline">
-                <Pencil className="w-4 h-4" /> Editar
-              </button>
-            </div>
-          )}
+            {data && data.source !== "none" && <p className="mt-16 text-sm font-semibold text-ink-muted">{SOURCE_LABEL[data.source]}</p>}
+          </div>
         </div>
-      </Page>
-    </div>
+      </div>
+    </Page>
   );
 }

@@ -122,7 +122,7 @@ function EditLyricsDialog({ track }: { track: Track }) {
   return (
     <Modal title="Editar letra" onClose={() => editLyrics(null)} wide>
       <p className="text-sm text-muted mb-3">
-        {track.title} • {track.artist}. Cole a letra em texto simples ou no formato LRC (<code className="text-white/80">[00:12.30] verso</code>) para ela rolar sincronizada com a música.
+        {track.title} • {track.artist}. Cole a letra em texto simples ou no formato LRC (<code className="text-amber">[00:12.30] verso</code>) para ela rolar sincronizada com a música.
       </p>
       <textarea
         className={`${inputClass} h-80 py-3 font-mono leading-relaxed resize-none`}
@@ -136,7 +136,7 @@ function EditLyricsDialog({ track }: { track: Track }) {
           type="button"
           onClick={() => refetch.mutate()}
           disabled={refetch.isPending}
-          className="flex items-center gap-2 text-sm font-semibold text-muted hover:text-white disabled:opacity-50"
+          className="flex items-center gap-2 text-sm font-semibold text-muted hover:text-paper disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${refetch.isPending ? "animate-spin" : ""}`} />
           Buscar de novo na internet
@@ -169,7 +169,8 @@ export function Toasts() {
   return (
     <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none">
       {toasts.map((t) => (
-        <div key={t.id} role="status" className="px-4 py-2.5 rounded-lg bg-[#3b82f6] text-white text-sm font-medium shadow-xl animate-[fadein_.2s_ease-out]">
+        <div key={t.id} role="status" className="px-4 py-2.5 rounded-xl bg-paper text-ink text-sm font-semibold shadow-lg shadow-black/30 animate-[fadein_.2s_ease-out] flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-berry" />
           {t.message}
         </div>
       ))}
