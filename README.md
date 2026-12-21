@@ -48,10 +48,14 @@ Abra http://localhost:5173. As músicas de exemplo da pasta `music/` já aparece
 Para usar a sua própria pasta de músicas, copie `.env.example` para `.env` e ajuste `MUSIC_DIR`:
 
 ```env
-MUSIC_DIR=C:/Users/voce/Music
+MUSIC_DIR=C:\Users\voce\Music
 ```
 
-Depois de adicionar músicas novas, clique em **Atualizar biblioteca** no fim da tela inicial (ou reinicie o servidor).
+O caminho pode ser absoluto (com `\` ou `/`, com ou sem aspas) ou relativo à raiz do projeto. O `.env` precisa ficar na raiz do projeto, ao lado do `package.json`, e o servidor precisa ser reiniciado depois de alterá-lo.
+
+Músicas novas colocadas na pasta entram sozinhas na biblioteca. Se precisar, use o botão de atualizar ao lado de "Sua biblioteca".
+
+Formatos aceitos: mp3, flac, m4a, aac, ogg, opus, wav e webm. Arquivos `.wma` não tocam no navegador.
 
 ### Versão de produção
 

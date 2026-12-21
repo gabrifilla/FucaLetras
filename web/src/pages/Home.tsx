@@ -90,7 +90,7 @@ export function Home() {
 
         {library && library.tracks === 0 ? (
           <div className="relative rounded-2xl bg-paper text-ink p-8 max-w-2xl">
-            <h2 className="font-display text-4xl font-extrabold mb-2">Sua biblioteca está vazia</h2>
+            <h2 className="font-display text-4xl font-extrabold mb-2">{library.musicDirExists ? "Sua biblioteca está vazia" : "Não achei a pasta de músicas"}</h2>
             <p className="text-ink-muted mb-6">
               Coloque seus arquivos de música em <code className="text-berry font-semibold">{library.musicDir}</code> (ou altere <code className="text-berry font-semibold">MUSIC_DIR</code> no arquivo <code className="text-berry font-semibold">.env</code>) e atualize a biblioteca.
             </p>

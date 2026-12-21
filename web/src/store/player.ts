@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { api, streamUrl, type Track } from "../lib/api";
+import { useUi } from "./ui";
 
 export type RepeatMode = "off" | "all" | "one";
 
@@ -226,7 +227,11 @@ audio.addEventListener("waiting", () => usePlayer.setState({ isLoading: true }))
 audio.addEventListener("canplay", () => usePlayer.setState({ isLoading: false }));
 audio.addEventListener("loadedmetadata", () => usePlayer.setState({ duration: audio.duration }));
 audio.addEventListener("ended", () => usePlayer.getState().next(true));
-audio.addEventListener("error", () => usePlayer.setState({ isLoading: false, isPlaying: false }));
+audio.addEventListener("error", () => {
+  usePlayer.setState({ isLoading: false, isPlaying: false });
+  const t = currentTrack(usePlayer.getState());
+  if (t && audio.src) useUi.getState().toast(`Não consegui tocar "${t.title}". O arquivo sumiu ou o navegador não suporta esse formato.`);
+});
 audio.addEventListener("timeupdate", () => {
   usePlayer.setState({ currentTime: audio.currentTime });
   // Conta uma reprodução depois de 30 segundos ouvidos
